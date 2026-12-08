@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#02030a">
+<title>圣诞夜 · Merry Christmas</title>
+<style>
+:root{--gold:#f6d48f;--line:rgba(255,236,200,.16)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#02030a;color:#f7ecd9;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif}
+body{touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#gl.pointer{cursor:pointer}#gl.grabbing{cursor:grabbing}
+#veil{position:fixed;inset:0;background:#02030a;pointer-events:none;transition:opacity 2.4s ease;z-index:20}
+#veil.hide{opacity:0}
+header{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 3vh);text-align:center;pointer-events:none;z-index:3;opacity:0;transform:translateY(-10px);transition:opacity 2.2s ease 1.4s,transform 2.2s ease 1.4s}
+header.show{opacity:1;transform:none}
+h1{font-family:"Segoe Script","Snell Roundhand","Apple Chancery","Lucida Handwriting","Brush Script MT",cursive;font-weight:400;font-size:clamp(30px,5.4vw,60px);line-height:1.2;background:linear-gradient(180deg,#fff8e6 0%,#f6d48f 48%,#c48a3a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,190,90,.35));transition:opacity 1.2s ease}
+header.dim h1,header.dim .sub{opacity:.12}
+.sub{transition:opacity 1.2s ease}
+.sub{margin-top:.55em;font-size:clamp(11px,1.25vw,13px);letter-spacing:.42em;text-indent:.42em;color:rgba(255,238,210,.62)}
+#hint{margin-top:1.1em;font-size:12px;letter-spacing:.2em;text-indent:.2em;color:rgba(255,238,210,.45);transition:opacity 1.6s ease}
+#hint.hide{opacity:0}
+#dock{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%) translateY(24px);display:flex;gap:2px;padding:6px;border-radius:22px;background:rgba(14,18,34,.42);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);z-index:4;opacity:0;transition:opacity 1.6s ease 2.2s,transform 1.6s ease 2.2s;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+#dock.show{opacity:1;transform:translateX(-50%)}
+#dock button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:rgba(255,236,205,.8);width:58px;height:56px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;letter-spacing:.1em;font-family:inherit;cursor:pointer;transition:background .25s,color .25s,transform .15s}
+#dock button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:filter .3s}
+#dock button:hover{background:rgba(255,220,160,.08);color:#fff3da}
+#dock button:active{transform:scale(.93)}
+#dock button.on{color:var(--gold);background:rgba(246,212,143,.12)}
+#dock button.on svg{filter:drop-shadow(0 0 6px rgba(246,212,143,.85))}
+@media (max-width:430px){#dock button{width:50px;height:52px;font-size:10px;letter-spacing:.04em}}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 98px);transform:translate(-50%,10px);padding:10px 22px;border-radius:999px;background:rgba(14,18,34,.55);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:14px;letter-spacing:.06em;color:#fbefd8;opacity:0;transition:opacity .45s,transform .45s;pointer-events:none;z-index:6;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:10;opacity:0;pointer-events:none;transition:opacity .35s}
+.modal.show{opacity:1;pointer-events:auto}
+.card{width:min(90vw,380px);padding:26px 24px 20px;border-radius:22px;background:linear-gradient(180deg,rgba(32,36,62,.86),rgba(14,16,30,.9));border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5);transform:translateY(14px) scale(.98);transition:transform .35s}
+.modal.show .card{transform:none}
+.card h3{font-weight:500;font-size:18px;letter-spacing:.14em;color:var(--gold);margin-bottom:6px;text-align:center}
+.card p.d{font-size:12px;color:rgba(255,236,210,.55);text-align:center;margin-bottom:16px;letter-spacing:.06em}
+.card input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,230,190,.2);background:rgba(0,0,0,.28);color:#fff;font-size:16px;outline:none;letter-spacing:.06em;font-family:inherit;user-select:text;-webkit-user-select:text}
+.card input:focus{border-color:rgba(246,212,143,.6);box-shadow:0 0 0 3px rgba(246,212,143,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px;justify-content:center}
+.chip{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,230,190,.18);background:rgba(255,255,255,.04);color:rgba(255,236,210,.82);cursor:pointer;font-family:inherit}
+.chip:hover{border-color:rgba(246,212,143,.5);color:#fff}
+.row{display:flex;gap:10px}
+.row button{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,230,190,.18);background:rgba(255,255,255,.05);color:#f3e6cf;font-size:14px;letter-spacing:.12em;cursor:pointer;font-family:inherit}
+.row button.primary{background:linear-gradient(180deg,#f8dc9e,#d49a4a);color:#2a1a06;border:0;font-weight:600}
+.help ul{list-style:none;font-size:13.5px;line-height:1.5;color:rgba(255,240,220,.86);margin-bottom:18px}
+.help li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(255,230,190,.1)}
+.help li i{font-style:normal;width:22px;text-align:center;flex:none}
+kbd{font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--gold)}
+#nogl[hidden]{display:none}
+#nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;line-height:1.8;color:#f6d48f;z-index:30}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="veil"></div>
+
+<header id="hdr">
+  <h1>Merry Christmas</h1>
+  <div class="sub" id="sub">平安夜快乐</div>
+  <div id="hint">拖动旋转 · 点击彩球、星星与礼物</div>
+</header>
+
+<nav id="dock">
+  <button id="bMusic" aria-label="音乐"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>音乐</button>
+  <button id="bLight" aria-label="灯光"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>灯光</button>
+  <button id="bBurst" aria-label="星河"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>星河</button>
+  <button id="bWish" aria-label="许愿"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>许愿</button>
+  <button id="bSnow" aria-label="飘雪"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.4 7l17.2 10M3.4 17l17.2-10"/><path d="M9.5 3.5L12 5.5l2.5-2M9.5 20.5l2.5-2 2.5 2"/></svg>风雪</button>
+  <button id="bHelp" aria-label="玩法"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8v.1"/></svg>玩法</button>
+</nav>
+
+<div id="toast"></div>
+
+<div class="modal" id="wishModal">
+  <div class="card">
+    <h3>写下你的圣诞愿望</h3>
+    <p class="d">圣诞树会把它织成星光，再送上夜空</p>
+    <input id="wishInput" maxlength="14" placeholder="例如：所愿皆所得" autocomplete="off">
+    <div class="chips">
+      <button class="chip">平安喜乐</button><button class="chip">暴富</button><button class="chip">脱单</button><button class="chip">身体健康</button><button class="chip">万事胜意</button>
+    </div>
+    <div class="row"><button id="wishCancel">取消</button><button class="primary" id="wishOk">挂上星空 ✨</button></div>
+  </div>
+</div>
+
+<div class="modal help" id="helpModal">
+  <div class="card">
+    <h3>圣诞夜 · 玩法</h3>
+    <p class="d">每一个角落都藏着一点小魔法</p>
+    <ul>
+      <li><i>🌀</i><span>拖动 / 滑动旋转；滚轮或双指缩放</span></li>
+      <li><i>🔔</i><span>点击彩球敲响铃铛（越高音越高）</span></li>
+      <li><i>⭐</i><span>点击树顶星星放烟花 —— 连点 5 次有惊喜</span></li>
+      <li><i>🎁</i><span>点击树下礼物，拆开一份祝福</span></li>
+      <li><i>🎆</i><span>点击夜空，放一朵属于你的烟花</span></li>
+      <li><i>💗</i><span>长按屏幕……试试看</span></li>
+      <li><i>⌨️</i><span>键盘输入 <kbd>snow</kbd> <kbd>love</kbd> <kbd>xmas</kbd> <kbd>santa</kbd></span></li>
+    </ul>
+    <div class="row"><button class="primary" id="helpOk">知道啦</button></div>
+  </div>
+</div>
+
+<div id="nogl" hidden>你的浏览器似乎不支持 WebGL 🎄<br>换一个现代浏览器（Chrome / Edge / Safari / Firefox）再来看看吧</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const canvas = $('#gl');
+const gl = canvas.getContext('webgl', {antialias:false, alpha:false, depth:false, stencil:false, premultipliedAlpha:false, powerPreference:'high-performance'})
+        || canvas.getContext('experimental-webgl');
+if (!gl) { $('#nogl').hidden = false; $('#veil').classList.add('hide'); return; }
+const isTouch = matchMedia('(pointer: coarse)').matches;
+if (isTouch) $('#hint').textContent = '滑动旋转 · 轻触彩球、星星与礼物';
+
+/* =========================================================
+   Math helpers
+   ========================================================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const rotY = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [c*p[0] + s*p[2], p[1], -s*p[0] + c*p[2]]; };
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+function perspective(o, fy, asp, n, f) { const t = 1/Math.tan(fy/2), nf = 1/(n-f); o.fill(0); o[0]=t/asp; o[5]=t; o[10]=(f+n)*nf; o[11]=-1; o[14]=2*f*n*nf; }
+function lookAt(o, e, c, up) {
+  const z = norm([e[0]-c[0], e[1]-c[1], e[2]-c[2]]), x = norm(cross(up, z)), y = cross(z, x);
+  o[0]=x[0]; o[1]=y[0]; o[2]=z[0]; o[3]=0; o[4]=x[1]; o[5]=y[1]; o[6]=z[1]; o[7]=0;
+  o[8]=x[2]; o[9]=y[2]; o[10]=z[2]; o[11]=0; o[12]=-dot(x,e); o[13]=-dot(y,e); o[14]=-dot(z,e); o[15]=1;
+}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const R = mulberry32(20261225);
+const gauss = () => { let u = 0; while (u === 0) u = R(); return Math.sqrt(-2*Math.log(u)) * Math.cos(TAU*R()); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* =========================================================
+   Scene geometry  (everything is particles)
+   ========================================================= */
+const TB = -1.55, TT = 1.72, TH = TT - TB, BR = 1.38, GY = -1.66, STAR_Y = TT + 0.2, TARGET_Y = 0.38;
+const envR = t => BR * Math.max(0, 1 - t);
+const tierR = t => { const f = (t * 6.5) % 1; return envR(t) * (0.74 + 0.26 * (1 - f)); };
+
+const DATA = [];     // pos3 scatter3 color3 info4(size, seed, type, prm)
+let N = 0;
+const treeIdx = [];
+function add(x,y,z, sx,sy,sz, r,g,b, size, seed, type, prm) {
+  DATA.push(x,y,z, sx,sy,sz, r,g,b, size, seed, type, prm);
+  if (type < 3.5 || type === 7) treeIdx.push(N);
+  N++;
+}
+function galaxy() {
+  const arm = Math.floor(R()*3);
+  const r = 0.4 + Math.pow(R(), 0.75) * 3.4;
+  const a = arm * TAU/3 + r * 1.05 + gauss() * 0.16 * (0.5 + r*0.2);
+  return [Math.cos(a)*r, gauss() * 0.16 * Math.max(0.25, 1.3 - r/4), Math.sin(a)*r];
+}
+const PAL = [[1.0,0.72,0.28],[1.0,0.2,0.2],[1.0,0.45,0.65],[1.0,0.9,0.72],[0.45,0.7,1.0]];
+const PALW = [0.3,0.27,0.12,0.19,0.12];
+function pickPal(){ let r = R(), i = 0; while (i < PAL.length-1 && r > PALW[i]) { r -= PALW[i]; i++; } return PAL[i]; }
+
+const ornaments = [];
+// --- branches / needles
+for (let b = 0; b < 720; b++) {
+  const t = Math.min(0.985, 1 - Math.sqrt(R()));
+  const y0 = TB + t * TH;
+  const ang = R() * TAU;
+  const L = Math.max(0.06, tierR(t) * (0.8 + 0.25 * R()));
+  const n = Math.round(9 + L * 30);
+  for (let i = 0; i < n; i++) {
+    const s = Math.pow(R(), 0.7);
+    const spread = 0.014 + 0.06 * s;
+    const rr = L * s;
+    const droop = -rr * 0.32 + s * s * L * 0.14;
+    const x = Math.cos(ang)*rr + gauss()*spread, z = Math.sin(ang)*rr + gauss()*spread, y = y0 + droop + gauss()*spread*0.5;
+    const k = R();
+    let cr = 0.04 + 0.10*k, cg = 0.30 + 0.32*k, cb = 0.15 + 0.17*k + 0.06*R();
+    if (s > 0.82 && R() < 0.13) { cr = 0.55; cg = 0.7; cb = 0.82; }       // frost on tips
+    else if (R() < 0.018) { cr = 0.95; cg = 0.72; cb = 0.32; }           // gold dust
+    const I = 0.52 * (0.32 + 0.68 * s);
+    const g = galaxy();
+    add(x,y,z, g[0],g[1],g[2], cr*I, cg*I, cb*I, 0.022 + 0.016*R(), R(), 0, s);
+  }
+  if (R() < 0.21 && t < 0.92 && L > 0.14) {
+    const s = 0.93, rr = L * s;
+    const p = [Math.cos(ang)*rr, y0 - rr*0.32 + s*s*L*0.14 - 0.035, Math.sin(ang)*rr];
+    const c = pickPal(), g = galaxy();
+    add(p[0],p[1],p[2], g[0],g[1],g[2], c[0],c[1],c[2], 0.12 + 0.06*R(), R(), 1, 0);
+    ornaments.push({p, c});
+  }
+}
+// --- fairy lights
+for (let i = 0; i < 650; i++) {
+  const t = Math.min(0.97, 1 - Math.sqrt(R()));
+  const r = tierR(t) * (0.88 + 0.14*R()), a = R()*TAU;
+  const g = galaxy(); const warm = R() < 0.8;
+  const c = warm ? [1.0, 0.78, 0.46] : pickPal();
+  add(Math.cos(a)*r, TB + t*TH - r*0.22, Math.sin(a)*r, g[0],g[1],g[2], c[0]*0.8, c[1]*0.8, c[2]*0.8, 0.055 + 0.03*R(), R(), 1, 1);
+}
+// --- garland (two spiral light ribbons)
+for (let sI = 0; sI < 2; sI++) for (let i = 0; i < 1400; i++) {
+  const u = i / 1400, t = 0.03 + u * 0.88;
+  const r = envR(t) * 0.9 + 0.05, a = u * TAU * 5.5 + sI * Math.PI;
+  const g = galaxy();
+  add(Math.cos(a)*r + gauss()*0.012, TB + t*TH - r*0.18 + gauss()*0.012, Math.sin(a)*r + gauss()*0.012,
+      g[0],g[1],g[2], 1.0*0.72, 0.78*0.72, 0.42*0.72, 0.03, R(), 2, u + sI*0.37);
+}
+// --- star (3D-ish five pointed star)
+const starPoly = [];
+for (let k = 0; k < 10; k++) { const a = Math.PI/2 + k*Math.PI/5, rr = k % 2 ? 0.095 : 0.245; starPoly.push([Math.cos(a)*rr, Math.sin(a)*rr]); }
+const inPoly = (x, y) => { let ins = false; for (let i = 0, j = 9; i < 10; j = i++) { const [xi, yi] = starPoly[i], [xj, yj] = starPoly[j]; if (((yi > y) !== (yj > y)) && (x < (xj-xi)*(y-yi)/(yj-yi) + xi)) ins = !ins; } return ins; };
+const coreG = () => [gauss()*0.12, gauss()*0.06, gauss()*0.12];
+for (let n = 0; n < 1000;) {
+  const x = (R()*2-1)*0.25, y = (R()*2-1)*0.25;
+  if (!inPoly(x, y)) continue;
+  const z = (R()-0.5) * 0.08 * (1 - Math.hypot(x, y)/0.25);
+  const g = coreG();
+  add(x, STAR_Y + y, z, g[0],g[1],g[2], 0.95, 0.78, 0.45, 0.034 + 0.02*R(), R(), 3, 0); n++;
+}
+for (let k = 0; k < 10; k++) {
+  const A = starPoly[k], B = starPoly[(k+1)%10];
+  for (let j = 0; j < 40; j++) { const t = j/40, g = coreG(); add(lerp(A[0],B[0],t), STAR_Y + lerp(A[1],B[1],t), 0, g[0],g[1],g[2], 1.0, 0.92, 0.75, 0.045, R(), 3, 0); }
+}
+add(0, STAR_Y, 0, 0, 0, 0, 1.0, 0.76, 0.42, 1.9, 0.5, 7, 0);   // star halo
+// --- trunk
+for (let i = 0; i < 260; i++) {
+  const a = R()*TAU, r = 0.07*Math.sqrt(R()), g = galaxy();
+  add(Math.cos(a)*r, lerp(GY, TB + 0.3, R()), Math.sin(a)*r, g[0],g[1],g[2], 0.22*0.6, 0.11*0.6, 0.05*0.6, 0.03, R(), 0, 0);
+}
+// --- ground (snowy floor with warm light pool)
+for (let i = 0; i < 4500; i++) {
+  const r = 3.8 * Math.pow(R(), 0.65), a = R()*TAU;
+  const w = Math.exp(-r*r*0.35);
+  const I = (0.22 + 0.55*w) * (1 - (r/3.8)*0.75);
+  add(Math.cos(a)*r, GY + gauss()*0.008, Math.sin(a)*r, 0,0,0,
+      lerp(0.35, 1.0, w)*I, lerp(0.45, 0.7, w)*I, lerp(0.78, 0.42, w)*I, 0.022 + 0.02*R(), R(), 5, 0);
+}
+// --- gifts
+const gifts = [
+  {c:[1.12,0,0.78],  s:[0.46,0.38,0.46], yaw:0.4,  col:[0.88,0.1,0.16], rib:[1.0,0.82,0.42]},
+  {c:[-1.18,0,0.62], s:[0.38,0.32,0.38], yaw:-0.3, col:[0.16,0.34,0.95], rib:[0.92,0.94,1.0]},
+  {c:[-0.3,0,1.22],  s:[0.32,0.26,0.32], yaw:0.9,  col:[1.0,0.7,0.22],  rib:[0.95,0.18,0.25]},
+];
+gifts.forEach((g, gi) => {
+  g.c[1] = GY + g.s[1]/2;
+  const [w, h, d] = g.s, hs = [w/2, h/2, d/2], rw = w*0.09;
+  const cY = Math.cos(g.yaw), sY = Math.sin(g.yaw);
+  const put = (lx, ly, lz, c, size) => add(g.c[0] + cY*lx + sY*lz, g.c[1] + ly, g.c[2] - sY*lx + cY*lz, 0,0,0, c[0],c[1],c[2], size, R(), 6, gi);
+  const areas = [h*d, h*d, w*h, w*h, w*d], tot = areas.reduce((a, b) => a + b);
+  const n = Math.round(1150 * Math.pow(w/0.46, 1.5));
+  for (let i = 0; i < n; i++) {
+    let f = 0, r = R()*tot; while (r > areas[f]) { r -= areas[f]; f++; }
+    const u = R()*2-1, v = R()*2-1;
+    let lx, ly, lz, rib;
+    if (f < 2) { lx = f ? -hs[0] : hs[0]; ly = u*hs[1]; lz = v*hs[2]; rib = Math.abs(lz) < rw; }
+    else if (f < 4) { lz = f === 3 ? -hs[2] : hs[2]; ly = u*hs[1]; lx = v*hs[0]; rib = Math.abs(lx) < rw; }
+    else { ly = hs[1]; lx = u*hs[0]; lz = v*hs[2]; rib = Math.abs(lx) < rw || Math.abs(lz) < rw; }
+    const sh = f === 4 ? 1.0 : 0.72;
+    put(lx, ly, lz, rib ? g.rib.map(c => c*0.85) : g.col.map(c => c*0.5*sh), rib ? 0.03 : 0.026);
+  }
+  const ec = g.col.map(c => lerp(c, 1, 0.35)*0.75);
+  for (let ax = 0; ax < 3; ax++) for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) {
+    const o1 = (ax+1)%3, o2 = (ax+2)%3;
+    for (let j = 0; j < 22; j++) { const v = [0,0,0]; v[ax] = (j/21*2-1)*hs[ax]; v[o1] = s1*hs[o1]; v[o2] = s2*hs[o2]; put(v[0], v[1], v[2], ec, 0.03); }
+  }
+  const sc = w/0.46;
+  for (let k = 0; k < 2; k++) {
+    const a = k*Math.PI + 0.5, dv = [Math.cos(a), 0, Math.sin(a)], rr = 0.05*sc;
+    const cc = [dv[0]*0.055*sc, hs[1] + 0.045*sc, dv[2]*0.055*sc];
+    for (let j = 0; j < 90; j++) { const th = j/90*TAU; put(cc[0] + dv[0]*Math.cos(th)*rr, cc[1] + Math.sin(th)*rr, cc[2] + dv[2]*Math.cos(th)*rr, g.rib, 0.03); }
+  }
+  g.maxS = Math.max(w, h, d);
+});
+// --- snow
+for (let i = 0; i < 2800; i++) {
+  add(rnd(-5, 5), R()*6.5, lerp(-4.5, 4.2, R()), 0,0,0, 0.82*0.8, 0.88*0.8, 1.0*0.8, 0.028 + 0.045*R()*R(), R(), 4, 0);
+}
+// --- magic dust drifting around the tree
+for (let i = 0; i < 320; i++) {
+  add(1.2 + R()*2.2, lerp(GY + 0.2, 2.6, R()), R()*TAU, 0,0,0, 1.0*0.7, 0.8*0.7, 0.5*0.7, 0.05 + 0.04*R(), R(), 8, 0);
+}
+
+/* =========================================================
+   Shaders
+   ========================================================= */
+const TREE_VS = `
+precision highp float;
+attribute vec3 aPos; attribute vec3 aScatter; attribute vec3 aText; attribute vec3 aColor; attribute vec4 aInfo;
+uniform mat4 uProj; uniform mat4 uView;
+uniform float uRot, uTime, uScatter, uText, uMode, uBeat, uStar, uScale, uMouseStr, uAspect, uCamD, uSnowT, uWind, uSnowAmt, uTintAmt, uSpin, uPulse, uMaxPS;
+uniform vec2 uMouse; uniform vec3 uGift; uniform vec3 uTint; uniform vec3 uTextC;
+uniform vec4 uRip[4]; uniform vec4 uFlash;
+varying vec3 vColor; varying float vType;
+vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c*p.x + s*p.z, p.y, -s*p.x + c*p.z); }
+vec3 tiltX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c*p.y - s*p.z, s*p.y + c*p.z); }
+vec3 hsv(float h, float s, float v){ vec3 k = clamp(abs(mod(h*6.0 + vec3(0.0,4.0,2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); return v * mix(vec3(1.0), k, s); }
+void main(){
+  float size = aInfo.x, seed = aInfo.y, type = aInfo.z, prm = aInfo.w;
+  vec3 col = aColor; float bright = 1.0; vec3 world; float tt = 0.0;
+  bool isSnow = type > 3.5 && type < 4.5;
+  bool isDust = type > 7.5;
+  bool isTree = type < 3.5 || (type > 6.5 && type < 7.5);
+  if (isSnow) {
+    float sp = 0.25 + 0.45*seed;
+    vec3 p = aPos;
+    p.y = mod(aPos.y - uSnowT*sp, 6.5) - 2.2;
+    p.x = mod(aPos.x + sin(uSnowT*0.7 + seed*40.0)*0.25 + uWind*(0.6 + seed) + 5.0, 10.0) - 5.0;
+    p.z += cos(uSnowT*0.5 + seed*30.0)*0.2;
+    world = p;
+    bright = step(seed, uSnowAmt) * smoothstep(-2.2, -1.6, p.y) * smoothstep(4.3, 3.4, p.y);
+  } else if (isDust) {
+    float a = aPos.z + uTime*(0.05 + 0.1*seed);
+    world = vec3(cos(a)*aPos.x, aPos.y + sin(uTime*0.4 + seed*20.0)*0.18, sin(a)*aPos.x);
+    bright = 0.2 + 1.2*pow(0.5 + 0.5*sin(uTime*(0.8 + seed) + seed*70.0), 6.0);
+  } else {
+    float rip = 0.0;
+    for (int i = 0; i < 4; i++) {
+      float age = uTime - uRip[i].w;
+      if (age > 0.0 && age < 3.5) {
+        float d = distance(aPos, uRip[i].xyz);
+        rip += exp(-pow((d - age*1.7)*4.0, 2.0)) * (1.0 - age/3.5);
+      }
+    }
+    float fl = 0.0; float fage = uTime - uFlash.w;
+    if (fage > 0.0 && fage < 2.5) { float d = distance(aPos, uFlash.xyz); fl = exp(-d*d*30.0) * exp(-fage*2.2); }
+    vec3 p = aPos;
+    if (isTree) {
+      p.x += sin(uTime*0.9 + aPos.y*2.3 + seed*1.5) * 0.005 * (aPos.y + 2.0);
+      float rl = length(aPos.xz);
+      if (rl > 0.001) p.xz += aPos.xz / rl * rip * 0.07;
+      p.y += rip * 0.02;
+    }
+    vec3 tp = rotY(p, uRot);
+    if (isTree) {
+      float st = smoothstep(0.0, 1.0, clamp(uScatter*1.6 - seed*0.6, 0.0, 1.0));
+      if (st > 0.0) {
+        float r = length(aScatter.xz);
+        vec3 g = rotY(aScatter, uTime*0.35/(0.6 + r*0.5));
+        g = tiltX(g, 1.05) + vec3(0.0, 0.35, 0.0);
+        vec3 m = mix(tp, g, st);
+        float tr = sin(st*3.14159);
+        m = rotY(m, tr*(seed - 0.5)*2.4);
+        m.y += tr*(seed - 0.5)*0.9;
+        tp = m;
+      }
+      tt = smoothstep(0.0, 1.0, clamp(uText*1.6 - seed*0.6, 0.0, 1.0));
+      if (tt > 0.0) {
+        vec3 tx = uTextC + rotY(aText - uTextC, uSpin) * (1.0 + uPulse);
+        tx += vec3(sin(uTime*1.3 + seed*40.0), cos(uTime*1.1 + seed*30.0), sin(uTime*0.9 + seed*20.0)) * 0.012;
+        vec3 m = mix(tp, tx, tt);
+        float tr = sin(tt*3.14159);
+        m.y += tr*(seed - 0.5)*0.7;
+        m.x += tr*(fract(seed*7.0) - 0.5)*0.7;
+        tp = m;
+      }
+    }
+    world = tp;
+    if (type < 0.5) {
+      bright = 0.82 + 0.18*sin(uTime*1.7 + seed*90.0);
+    } else if (type < 1.5) {
+      float mx = max(max(aColor.r, aColor.g), aColor.b);
+      float tw = 0.62 + 0.38*sin(uTime*(1.1 + seed*2.6) + seed*60.0);
+      if (uMode > 0.5 && uMode < 1.5) {
+        col = hsv(fract(seed*5.0 + uTime*0.07), 0.78, 1.0) * mx;
+      } else if (uMode > 1.5 && uMode < 2.5) {
+        col = mix(vec3(0.3, 0.6, 1.0), vec3(0.92, 0.97, 1.0), fract(seed*7.3)) * mx;
+        float s2 = 0.5 + 0.5*sin(uTime*(2.0 + seed*3.0) + seed*80.0);
+        tw = 0.25 + 1.1*s2*s2*s2;
+      } else if (uMode > 2.5) {
+        float ph = aPos.y*3.2 + atan(aPos.z, aPos.x + 0.0001) - uTime*3.5;
+        tw = 0.1 + 1.4*pow(0.5 + 0.5*sin(ph), 6.0);
+        col = hsv(fract(aPos.y*0.18 - uTime*0.04), 0.65, 1.0) * mx;
+      }
+      bright = tw + uBeat*0.9*step(0.5, fract(seed*13.7));
+    } else if (type < 2.5) {
+      bright = 0.28 + 1.2*pow(0.5 + 0.5*sin(prm*60.0 - uTime*3.2), 10.0);
+      if (uMode > 0.5 && uMode < 1.5) col = hsv(fract(prm*3.0 - uTime*0.1), 0.55, 0.85);
+      else if (uMode > 1.5 && uMode < 2.5) col = vec3(0.62, 0.8, 1.0)*0.85;
+    } else if (type < 3.5) {
+      bright = 0.85 + 0.25*sin(uTime*2.6 + seed*50.0) + uStar*1.6 + uBeat*0.4;
+    } else if (type < 5.5) {
+      bright = 0.7 + 0.3*sin(uTime*0.7 + seed*30.0) + 2.5*pow(0.5 + 0.5*sin(uTime*0.9 + seed*300.0), 40.0) + uBeat*0.25;
+    } else if (type < 6.5) {
+      float g = prm < 0.5 ? uGift.x : (prm < 1.5 ? uGift.y : uGift.z);
+      bright = g * (0.85 + 2.0*pow(0.5 + 0.5*sin(uTime*1.3 + seed*200.0), 30.0));
+    } else {
+      bright = (0.88 + 0.12*sin(uTime*1.6) + uStar*1.0 + uBeat*0.25) * (1.0 - tt);
+    }
+    col += vec3(1.0, 0.78, 0.42) * (rip*0.8 + fl*2.2);
+    if (isTree && tt > 0.0) { float L = max(max(col.r, col.g), col.b); col = mix(col, uTint*(0.35 + L), tt*uTintAmt); }
+  }
+  vec4 mv = uView * vec4(world, 1.0);
+  vec4 clip = uProj * mv;
+  if (isTree || isSnow || isDust) {
+    vec2 ndc = clip.xy / clip.w;
+    vec2 dm = (ndc - uMouse) * vec2(uAspect, 1.0);
+    float md = length(dm);
+    float push = exp(-md*md*40.0) * uMouseStr;
+    if (md > 0.0001) clip.xy += (dm/md) * push * 0.05 * vec2(1.0/uAspect, 1.0) * clip.w;
+    bright *= 1.0 + push*0.6;
+  }
+  gl_Position = clip;
+  float depth = max(-mv.z, 0.1);
+  float fade = isSnow ? smoothstep(0.8, 2.5, depth) : clamp(1.0 - (depth - uCamD)*0.28, 0.3, 1.3);
+  float ps = size * uScale / depth;
+  if (type > 6.5 && type < 7.5) ps *= 1.0 + uStar*0.5 + uBeat*0.12;
+  float sub = clamp(ps/2.0, 0.0, 1.0);
+  gl_PointSize = clamp(max(ps, 2.0), 1.0, uMaxPS);
+  vColor = col * bright * fade * sub * sub;
+  vType = type;
+}`;
+const POINT_FS = `
+precision mediump float;
+varying vec3 vColor; varying float vType;
+uniform float uHaloA;
+void main(){
+  vec2 c = gl_PointCoord*2.0 - 1.0;
+  float d2 = dot(c, c);
+  if (d2 > 1.0) discard;
+  vec3 col;
+  if (vType > 6.5 && vType < 7.5) {
+    float ca = cos(uHaloA), sa = sin(uHaloA);
+    vec2 r = vec2(ca*c.x - sa*c.y, sa*c.x + ca*c.y);
+    float d = sqrt(d2);
+    float glow = exp(-d2*7.0)*0.5 + exp(-d*5.0)*0.35;
+    float r1 = exp(-abs(r.y)*70.0) * (1.0 - abs(r.x));
+    float r2 = exp(-abs(r.x)*70.0) * (1.0 - abs(r.y));
+    vec2 q = vec2(0.7071*(r.x - r.y), 0.7071*(r.x + r.y));
+    float r3 = exp(-abs(q.y)*110.0) * max(0.0, 1.0 - abs(q.x)*1.6);
+    float r4 = exp(-abs(q.x)*110.0) * max(0.0, 1.0 - abs(q.y)*1.6);
+    float edge = 1.0 - smoothstep(0.7, 1.0, d);
+    col = vColor * (glow + (r1 + r2)*0.7 + (r3 + r4)*0.4) * edge + vec3(1.0, 0.96, 0.88) * exp(-d2*60.0) * length(vColor);
+  } else if (vType < 0.5 || (vType > 3.5 && vType < 6.5)) {
+    col = vColor * exp(-d2*4.0) * (1.0 - d2);
+  } else {
+    float halo = exp(-d2*5.5) * (1.0 - d2);
+    float core = exp(-d2*40.0);
+    col = vColor*halo + mix(vColor, vec3(1.0), 0.65)*core;
+  }
+  gl_FragColor = vec4(col, 1.0);
+}`;
+const SPARK_VS = `
+precision highp float;
+attribute vec3 aPos; attribute vec4 aCol;
+uniform mat4 uProj; uniform mat4 uView; uniform float uScale, uMaxPS;
+varying vec3 vColor; varying float vType;
+void main(){
+  vec4 mv = uView * vec4(aPos, 1.0);
+  gl_Position = uProj * mv;
+  float ps = aCol.w * uScale / max(-mv.z, 0.1);
+  float sub = clamp(ps/2.0, 0.0, 1.0);
+  gl_PointSize = clamp(max(ps, 2.0), 1.0, uMaxPS);
+  vColor = aCol.rgb * sub * sub; vType = 1.0;
+}`;
+const BG_VS = `attribute vec2 aP; void main(){ gl_Position = vec4(aP, 0.0, 1.0); }`;
+const BG_FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes; uniform float uT; uniform vec2 uPar;
+float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
+float stars(vec2 p, float sc, float thr, float sz){
+  vec2 g = p*sc; vec2 id = floor(g); vec2 f = fract(g) - 0.5;
+  float h = h21(id);
+  if (h < thr) return 0.0;
+  vec2 o = vec2(h21(id + 3.1), h21(id + 7.7)) - 0.5;
+  float d = length(f - o*0.7);
+  float tw = 0.55 + 0.45*sin(uT*(0.8 + h*3.0) + h*100.0);
+  return exp(-d*d/(sz*sz)) * tw * (h - thr)/(1.0 - thr);
+}
+float hill(float x, float b, float a1, float f1, float a2, float f2, float ph){ return b + a1*sin(x*f1 + ph) + a2*sin(x*f2 + ph*2.3); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 p = (gl_FragCoord.xy - 0.5*uRes) / uRes.y;
+  vec3 col = mix(vec3(0.04, 0.035, 0.1), vec3(0.004, 0.008, 0.03), smoothstep(0.08, 0.95, uv.y));
+  col += vec3(0.32, 0.16, 0.08) * 0.22 * exp(-pow((uv.y - 0.2)*5.0, 2.0));
+  vec3 ac = vec3(0.0);
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float xx = p.x*(0.9 + fi*0.25) + fi*1.7 + uPar.x*0.05;
+    float cy = 0.7 + fi*0.06 + 0.07*sin(xx*1.6 + uT*0.05*(1.0 + fi)) + 0.03*sin(xx*3.7 - uT*0.08);
+    float dy = uv.y - cy;
+    float band = exp(-dy*dy*(dy < 0.0 ? 900.0 : 55.0));
+    float rays = 0.55 + 0.45*sin(xx*28.0 + 2.0*sin(xx*5.0 + uT*0.15));
+    float k = band * rays * (0.7 - fi*0.18) * (0.75 + 0.25*sin(uT*0.2 + fi*2.0 + xx));
+    ac += mix(vec3(0.1, 1.0, 0.62), vec3(0.62, 0.32, 1.0), clamp(fi*0.4 + max(dy, 0.0)*5.0, 0.0, 1.0)) * k;
+  }
+  col += ac * 0.2;
+  vec2 sp = p + uPar*0.015;
+  float s = stars(sp, 70.0, 0.93, 0.08) + stars(sp + 13.1, 26.0, 0.975, 0.06)*1.7;
+  col += vec3(0.85, 0.9, 1.0) * s * smoothstep(0.18, 0.5, uv.y);
+  float x = p.x + uPar.x*0.008;
+  float h1 = hill(x, 0.235, 0.03, 2.1, 0.016, 5.3, 1.0);
+  col = mix(col, vec3(0.045, 0.06, 0.13) + vec3(0.07, 0.09, 0.14)*smoothstep(h1 - 0.07, h1, uv.y), smoothstep(h1 + 0.0015, h1 - 0.0015, uv.y));
+  // village lights
+  float cell = floor(x*36.0);
+  float hh = h21(vec2(cell, 5.0));
+  if (hh > 0.72) {
+    float cx = (cell + 0.5)/36.0;
+    float ly = hill(cx, 0.235, 0.03, 2.1, 0.016, 5.3, 1.0) - 0.008 - 0.025*h21(vec2(cell, 9.0));
+    vec2 dd = vec2((x - cx)*uRes.y, (uv.y - ly)*uRes.y) / (uRes.y/900.0);
+    float tw = 0.75 + 0.25*sin(uT*(0.5 + hh) + cell);
+    col += vec3(1.0, 0.68, 0.32) * (exp(-dot(dd, dd)/5.0)*0.9 + exp(-dot(dd, dd)/90.0)*0.12) * tw;
+  }
+  float h2 = hill(x, 0.165, 0.028, 3.1, 0.014, 7.7, 4.0);
+  col = mix(col, vec3(0.025, 0.035, 0.085) + vec3(0.05, 0.065, 0.11)*smoothstep(h2 - 0.05, h2, uv.y), smoothstep(h2 + 0.0015, h2 - 0.0015, uv.y));
+  col *= smoothstep(1.35, 0.25, length(p*vec2(0.85, 1.05)));
+  col += (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+function compile(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(vs, fs, attrs, unis) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const o = {p, a:{}, u:{}};
+  attrs.forEach(n => o.a[n] = gl.getAttribLocation(p, n));
+  unis.forEach(n => o.u[n] = gl.getUniformLocation(p, n));
+  return o;
+}
+const TRP = program(TREE_VS, POINT_FS, ['aPos','aScatter','aText','aColor','aInfo'],
+  ['uProj','uView','uRot','uTime','uScatter','uText','uMode','uBeat','uStar','uScale','uMouseStr','uAspect','uCamD','uSnowT','uWind','uSnowAmt','uTintAmt','uSpin','uPulse','uMaxPS','uMouse','uGift','uTint','uTextC','uRip','uFlash','uHaloA']);
+const SPP = program(SPARK_VS, POINT_FS, ['aPos','aCol'], ['uProj','uView','uScale','uMaxPS','uHaloA']);
+const BGP = program(BG_VS, BG_FS, ['aP'], ['uRes','uT','uPar']);
+
+const treeArr = new Float32Array(DATA);
+const treeBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, treeBuf); gl.bufferData(gl.ARRAY_BUFFER, treeArr, gl.STATIC_DRAW);
+const textArr = new Float32Array(N*3);
+const textBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, textBuf); gl.bufferData(gl.ARRAY_BUFFER, textArr, gl.DYNAMIC_DRAW);
+const bgBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bgBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const MAXS = 9000;
+const sparkArr = new Float32Array((MAXS + 1600) * 7);
+const sparkBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf); gl.bufferData(gl.ARRAY_BUFFER, sparkArr.byteLength, gl.DYNAMIC_DRAW);
+const maxPS = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64;
+
+let enabledAttrs = [];
+function useAttrs(list) {
+  enabledAttrs.forEach(l => gl.disableVertexAttribArray(l));
+  enabledAttrs = [];
+  for (const [loc, buf, size, stride, off] of list) {
+    if (loc < 0) continue;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off);
+    enabledAttrs.push(loc);
+  }
+}
+
+/* =========================================================
+   Audio — everything synthesized with Web Audio
+   ========================================================= */
+const NOTE = {C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const nf = n => { const m = n.match(/^([A-G]#?)(-?\d)$/); return 440 * Math.pow(2, ((+m[2] + 1)*12 + NOTE[m[1]] - 69)/12); };
+const SFX = (() => {
+  let ctx = null, master, dry, wet, noiseBuf;
+  const api = { get ctx(){ return ctx; } };
+  api.init = () => {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.25;
+    master = ctx.createGain(); master.gain.value = 0.75; master.connect(comp); comp.connect(ctx.destination);
+    const conv = ctx.createConvolver();
+    const len = Math.floor(ctx.sampleRate * 3.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.6); }
+    conv.buffer = ir;
+    wet = ctx.createGain(); wet.gain.value = 0.38; wet.connect(conv); conv.connect(master);
+    dry = ctx.createGain(); dry.gain.value = 0.9; dry.connect(master);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random()*2-1;
+  };
+  function route(node, send) { node.connect(dry); if (send > 0) { const s = ctx.createGain(); s.gain.value = send; node.connect(s); s.connect(wet); } }
+  function tone(f, t, vel, dur, parts, send) {
+    const out = ctx.createGain(); out.gain.value = vel; route(out, send);
+    for (const [r, a, k] of parts) {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f*r;
+      const g = ctx.createGain(), e = dur*k;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + e);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + e + 0.05);
+    }
+  }
+  api.bell = (f, t, vel = 0.4, dur = 2.6) => {
+    if (!ctx) return; t = t || ctx.currentTime;
+    const parts = f > 1400 ? [[1,1,1],[2,0.25,0.4],[3,0.08,0.25]] : [[1,1,1],[2.76,0.38,0.42],[5.4,0.16,0.26],[8.93,0.07,0.16],[0.5,0.1,1.2]];
+    tone(f, t, vel, dur, parts, 0.55);
+  };
+  api.box = (f, t, vel = 0.3) => { if (!ctx) return; tone(f, t || ctx.currentTime, vel, 1.7, [[1,1,1],[2,0.28,0.5],[3,0.1,0.3],[4.07,0.05,0.2]], 0.45); };
+  api.bass = (f, t, vel = 0.15, dur = 0.9) => {
+    if (!ctx) return; t = t || ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); route(g, 0.2); o.start(t); o.stop(t + dur + 0.05);
+  };
+  function noise({t, dur, f0, f1, q = 1, vel = 0.3, type = 'bandpass', send = 0.3, attack = 0.005}) {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(fl); fl.connect(g); route(g, send);
+    src.start(t, Math.random()*1.5); src.stop(t + dur + 0.05);
+  }
+  api.boom = () => {
+    if (!ctx) return; const t = ctx.currentTime + 0.02;
+    noise({t, dur: 1.3, f0: 1100, f1: 160, type: 'lowpass', vel: 0.55, send: 0.6});
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.5);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); route(g, 0.2); o.start(t); o.stop(t + 0.65);
+    for (let k = 0; k < 12; k++) noise({t: t + 0.3 + Math.random()*1.0, dur: 0.035, f0: 5000, f1: 4000, type: 'highpass', vel: 0.06 + Math.random()*0.06, send: 0.5, attack: 0.002});
+  };
+  api.whistle = T => {
+    if (!ctx) return; const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(1900, t + T);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + T);
+    o.connect(g); route(g, 0.4); o.start(t); o.stop(t + T + 0.05);
+    noise({t, dur: T, f0: 900, f1: 3500, q: 3, vel: 0.05, send: 0.3, attack: 0.1});
+  };
+  api.whoosh = up => { if (!ctx) return; const t = ctx.currentTime; noise({t, dur: 1.8, f0: up ? 220 : 2600, f1: up ? 2600 : 220, q: 1.4, vel: 0.22, send: 0.6, attack: 0.5}); };
+  api.shimmer = (n = 8, base = 'C6', vel = 0.1) => {
+    if (!ctx) return; const t = ctx.currentTime;
+    const sc = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], b = nf(base);
+    for (let i = 0; i < n; i++) api.bell(b * Math.pow(2, sc[Math.floor(Math.random()*sc.length)]/12), t + i*0.07 + Math.random()*0.03, vel*(0.6 + Math.random()*0.4), 1.6);
+  };
+  api.arp = (notes, step = 0.08, vel = 0.3) => { if (!ctx) return; const t = ctx.currentTime; notes.forEach((n, i) => api.bell(nf(n), t + i*step, vel)); };
+  api.pad = (notes, dur = 3.5, vel = 0.05) => {
+    if (!ctx) return; const t = ctx.currentTime;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g); route(g, 0.8);
+    notes.forEach(n => [-6, 6].forEach(dt => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = nf(n); o.detune.value = dt; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); }));
+  };
+  api.thump = (vel = 0.25) => {
+    if (!ctx) return; const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g); route(g, 0.1); o.start(t); o.stop(t + 0.3);
+  };
+  api.sleigh = dur => {
+    if (!ctx) return; const t0 = ctx.currentTime;
+    for (let t = 0; t < dur; t += 0.085) {
+      const env = Math.sin(Math.PI * t/dur);
+      noise({t: t0 + t + Math.random()*0.02, dur: 0.06, f0: 7000, f1: 5200, type: 'highpass', vel: 0.05*env + 0.002, send: 0.4, attack: 0.002});
+      if (Math.random() < 0.6) api.bell(rnd(2300, 3400), t0 + t + 0.01, 0.025*env + 0.001, 0.5);
+    }
+  };
+  return api;
+})();
+
+const Music = (() => {
+  const B = 60/116;
+  const A = [['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4]];
+  const Bf = [['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5]];
+  const mel = [...A, ...Bf, ['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2], ...A, ...Bf, ['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+  const chords = ['C','C','C','C','F','C','D','G','C','C','C','C','F','C','G','C'];
+  const CH = {C:['C3','G3','E4','G4'], F:['F3','C4','A4','C5'], G:['G2','D3','B4','D5'], D:['D3','A3','F#4','A4']};
+  const ev = []; let beat = 0;
+  for (const [n, d] of mel) { ev.push({b: beat, k: 'm', f: nf(n)}); beat += d; }
+  chords.forEach((c, i) => {
+    ev.push({b: i*4, k: 'b', f: nf(CH[c][0])}, {b: i*4 + 2, k: 'b', f: nf(CH[c][1])});
+    ev.push({b: i*4 + 1, k: 'c', f: nf(CH[c][2])}, {b: i*4 + 3, k: 'c', f: nf(CH[c][3])});
+  });
+  ev.sort((a, b) => a.b - b.b);
+  const LOOP = 68;
+  let playing = false, startT = 0, idx = 0, loopN = 0, timer = 0;
+  const api = { onNote: null, get playing(){ return playing; } };
+  function tick() {
+    const ctx = SFX.ctx; if (!ctx) return;
+    const ahead = ctx.currentTime + 0.15;
+    for (;;) {
+      const e = ev[idx], t = startT + (loopN*LOOP + e.b) * B;
+      if (t > ahead) break;
+      if (t > ctx.currentTime - 0.05) {
+        if (e.k === 'm') { SFX.box(e.f, t, 0.3); const d = Math.max(0, (t - ctx.currentTime)*1000); setTimeout(() => api.onNote && api.onNote(e), d); }
+        else if (e.k === 'b') SFX.bass(e.f, t, 0.13);
+        else SFX.box(e.f, t, 0.06);
+      }
+      if (++idx >= ev.length) { idx = 0; loopN++; }
+    }
+  }
+  api.start = () => { SFX.init(); if (!SFX.ctx || playing) return; playing = true; startT = SFX.ctx.currentTime + 0.15; idx = 0; loopN = 0; timer = setInterval(tick, 25); tick(); };
+  api.stop = () => { playing = false; clearInterval(timer); };
+  return api;
+})();
+
+/* =========================================================
+   State
+   ========================================================= */
+const FOV = 40 * Math.PI/180, tanH = Math.tan(FOV/2);
+const PROJ = new Float32Array(16), VIEW = new Float32Array(16);
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+let cssW = 1, cssH = 1, aspect = 1, baseD = 7, camD = 7, uScale = 1, scaleCss = 1;
+let zoom = 1, zoomTarget = 1, el = 0.13, elTarget = 0.13, yaw = 0;
+let eye = [0,0,7], fwd = [0,0,-1], right = [1,0,0], camUp = [0,1,0];
+const target = [0, TARGET_Y, 0];
+let time = 0, rot = -0.4, rotVel = 0.16, lastInteract = -10;
+let scatterVal = 1, scatterGoal = 0, scatterDur = 3.4;
+let textVal = 0, textGoal = 0, pending = null, holdUntil = 0, onRelease = null;
+let tint = [1, 0.8, 0.45], tintAmt = 0.45, spin = 0, pulse = 0, heartOn = false, lastPh = 0;
+let mode = 0, beat = 0, starBoost = 0;
+let mouse = [9, 9], mouseIn = false, mouseStr = 0;
+let snowAmt = 0.45, snowAmtT = 0.45, snowSpd = 1, snowSpdT = 1, windSpd = 0.05, windSpdT = 0.05, snowT = 0, windT = 0, blizzard = false;
+const giftVis = [1, 1, 1], giftT = [1, 1, 1];
+const rip = new Float32Array(16); for (let i = 0; i < 4; i++) rip[i*4 + 3] = -1000; let ripI = 0;
+let flash = [0, 0, 0, -1000];
+let nextShoot = 6, nextSanta = 45 + Math.random()*30, santaRun = null;
+const starClicks = [];
+let hoverQ = null;
+const hdrEl = $('#hdr');
+
+function addRipple(p) { rip[ripI*4] = p[0]; rip[ripI*4+1] = p[1]; rip[ripI*4+2] = p[2]; rip[ripI*4+3] = time; ripI = (ripI + 1) % 4; }
+
+function resize() {
+  cssW = window.innerWidth; cssH = window.innerHeight; aspect = cssW / cssH;
+  canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+  // frame the tree between the title (top ~20%) and the dock (bottom ~13%)
+  const visH = Math.max(6.3, 3.9 / aspect);
+  baseD = visH / (2*tanH);
+  target[1] = 0.23 + 0.06*visH;
+  uScale = canvas.height / (2*tanH); scaleCss = cssH / (2*tanH);
+}
+window.addEventListener('resize', resize); resize();
+
+function updateCamera(dt) {
+  const k = 1 - Math.exp(-dt*5);
+  zoom += (zoomTarget - zoom) * k; camD = baseD * zoom;
+  el += (elTarget + (mouseIn ? mouse[1]*0.03 : 0) - el) * k;
+  yaw += ((mouseIn ? mouse[0]*0.06 : 0) - yaw) * k;
+  eye = [target[0] + camD*Math.sin(yaw)*Math.cos(el), target[1] + camD*Math.sin(el), target[2] + camD*Math.cos(yaw)*Math.cos(el)];
+  lookAt(VIEW, eye, target, [0,1,0]);
+  perspective(PROJ, FOV, aspect, 0.1, 60);
+  fwd = norm([target[0]-eye[0], target[1]-eye[1], target[2]-eye[2]]);
+  right = norm(cross(fwd, [0,1,0])); camUp = cross(right, fwd);
+}
+function project(p) {
+  const v = VIEW, x = p[0], y = p[1], z = p[2];
+  const vx = v[0]*x + v[4]*y + v[8]*z + v[12], vy = v[1]*x + v[5]*y + v[9]*z + v[13], vz = v[2]*x + v[6]*y + v[10]*z + v[14];
+  const w = -vz;
+  return {x: (PROJ[0]*vx/w*0.5 + 0.5)*cssW, y: (0.5 - PROJ[5]*vy/w*0.5)*cssH, d: w};
+}
+function rayPlane(sx, sy) {
+  const nx = sx/cssW*2 - 1, ny = 1 - sy/cssH*2;
+  const dir = norm([fwd[0] + right[0]*nx*tanH*aspect + camUp[0]*ny*tanH, fwd[1] + right[1]*nx*tanH*aspect + camUp[1]*ny*tanH, fwd[2] + right[2]*nx*tanH*aspect + camUp[2]*ny*tanH]);
+  const n = norm([fwd[0], 0, fwd[2]]);
+  const den = dot(dir, n); if (Math.abs(den) < 1e-5) return null;
+  const t = -dot(eye, n) / den; if (t < 0) return null;
+  return [eye[0] + dir[0]*t, eye[1] + dir[1]*t, eye[2] + dir[2]*t];
+}
+
+/* =========================================================
+   Sparks (CPU particles: fireworks, confetti, trails ...)
+   ========================================================= */
+const sparks = [];
+const extraPts = [];
+function spawn(o) { if (sparks.length < MAXS) { o.max = o.max || o.life; sparks.push(o); } return o; }
+const PALS = [[[1,.78,.36],[1,.95,.8]], [[1,.3,.32],[1,.82,.5]], [[.45,.75,1],[.9,.97,1]], [[1,.45,.75],[1,.85,.95]], [[.5,1,.65],[1,.9,.45]], [[.75,.5,1],[.5,.85,1]]];
+function sphereDir() { const u = Math.random()*2-1, th = Math.random()*TAU, r = Math.sqrt(1-u*u); return [r*Math.cos(th), u, r*Math.sin(th)]; }
+function burst(x, y, z, scale = 1) {
+  const pal = PALS[Math.floor(Math.random()*PALS.length)];
+  const sp = (1.15 + Math.random()*0.5) * scale;
+  for (let i = 0; i < 150; i++) {
+    const d = sphereDir(), v = sp*(0.82 + 0.18*Math.random()), c = Math.random() < 0.55 ? pal[0] : pal[1], L = rnd(1.3, 2.1);
+    spawn({x, y, z, vx: d[0]*v, vy: d[1]*v, vz: d[2]*v, life: L, r: c[0], g: c[1], b: c[2], size: 0.045, grav: 0.55, drag: 1.6,
+           trail: 0.33, flick: Math.random() < 0.4, fs: rnd(18, 40), ph: Math.random()*6});
+  }
+  spawn({x, y, z, vx: 0, vy: 0, vz: 0, life: 0.32, r: 1, g: 0.88, b: 0.7, size: 1.1, grav: 0, drag: 0});
+  SFX.boom();
+}
+function launchFirework(tx, ty, tz, silent) {
+  ty = clamp(ty, GY + 0.8, 3.4);
+  const sx = tx + rnd(-0.3, 0.3), sy = GY - 0.1, sz = tz + rnd(-0.2, 0.2), T = rnd(0.55, 0.8);
+  spawn({x: sx, y: sy, z: sz, vx: (tx-sx)/T, vy: (ty-sy)/T, vz: (tz-sz)/T, life: T, r: 1, g: 0.85, b: 0.6, size: 0.06, grav: 0, drag: 0,
+         trail: 1, tc: [1, 0.6, 0.3], onDie: s => burst(s.x, s.y, s.z)});
+  if (!silent) SFX.whistle(T);
+}
+function miniBurst(p, c, n = 26, sp = 0.65) {
+  for (let i = 0; i < n; i++) {
+    const d = sphereDir(), v = sp*rnd(0.5, 1), m = Math.random() < 0.5 ? c : [1, 0.85, 0.55], L = rnd(0.5, 0.9);
+    spawn({x: p[0], y: p[1], z: p[2], vx: d[0]*v, vy: d[1]*v + 0.2, vz: d[2]*v, life: L, r: m[0], g: m[1], b: m[2], size: 0.04, grav: 0.6, drag: 2.2});
+  }
+}
+function updateSparks(dt) {
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.life -= dt;
+    if (s.life <= 0) { if (s.onDie) s.onDie(s); sparks[i] = sparks[sparks.length - 1]; sparks.pop(); continue; }
+    if (s.upd) s.upd(s, dt);
+    else {
+      s.vy -= s.grav * dt;
+      const dr = Math.exp(-s.drag * dt);
+      s.vx *= dr; s.vy *= dr; s.vz *= dr;
+      s.x += s.vx*dt; s.y += s.vy*dt; s.z += s.vz*dt;
+    }
+    if (s.trail && Math.random() < s.trail) {
+      const tc = s.tc || [s.r*0.7, s.g*0.6, s.b*0.5];
+      spawn({x: s.x, y: s.y, z: s.z, vx: rnd(-.05,.05), vy: rnd(-.05,.05), vz: rnd(-.05,.05), life: s.tl || 0.45, r: tc[0], g: tc[1], b: tc[2], size: s.size*0.65, grav: 0.15, drag: 2});
+    }
+  }
+}
+function packSparks() {
+  let n = 0; const A = sparkArr;
+  for (const s of sparks) {
+    let a;
+    if (s.forever) a = 0.55 + 0.45*Math.sin(time*s.fs + s.ph);
+    else {
+      const k = s.life / s.max; a = Math.min(1, k*2.2);
+      if (s.fadeIn) a *= Math.min(1, (1 - k)*s.fadeIn);
+      if (s.flick) a *= 0.5 + 0.5*Math.sin(time*s.fs + s.ph);
+    }
+    const o = n*7; A[o] = s.x; A[o+1] = s.y; A[o+2] = s.z; A[o+3] = s.r*a; A[o+4] = s.g*a; A[o+5] = s.b*a; A[o+6] = s.size; n++;
+  }
+  for (const p of extraPts) { const o = n*7; for (let j = 0; j < 7; j++) A[o+j] = p[j]; n++; }
+  extraPts.length = 0;
+  return n;
+}
+
+/* =========================================================
+   Text / heart morph targets
+   ========================================================= */
+function uploadTargets(fn) {
+  for (const i of treeIdx) { const p = fn(i); textArr[i*3] = p[0]; textArr[i*3+1] = p[1]; textArr[i*3+2] = p[2]; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, textBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, textArr);
+}
+function buildText(lines, font) {
+  const W = 1400, LH = 250, H = LH*lines.length + 80;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  let fs = 210; c.font = font.replace('{s}', fs);
+  let mw = Math.max(...lines.map(l => c.measureText(l).width));
+  if (mw > W - 80) { fs = Math.floor(fs*(W - 80)/mw); c.font = font.replace('{s}', fs); }
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  lines.forEach((l, i) => c.fillText(l, W/2, 40 + LH*(i + 0.5)));
+  const img = c.getImageData(0, 0, W, H).data, pts = [];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (img[(y*W + x)*4 + 3] > 128) {
+    pts.push(x, y); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  if (pts.length < 40) return false;
+  const visH = 2*tanH*camD, visW = visH*aspect;
+  const s = Math.min(visW*0.76/(x1 - x0 + 1), visH*0.4/(y1 - y0 + 1));
+  const cx = (x0 + x1)/2, cy = (y0 + y1)/2, C = [target[0], target[1] + visH*0.02, target[2]];
+  const np = pts.length/2;
+  uploadTargets(() => {
+    const j = Math.floor(Math.random()*np)*2;
+    const u = (pts[j] - cx + rnd(-1.5, 1.5))*s, v = -(pts[j+1] - cy + rnd(-1.5, 1.5))*s, w = rnd(-0.05, 0.05);
+    return [C[0] + right[0]*u + camUp[0]*v - fwd[0]*w, C[1] + right[1]*u + camUp[1]*v - fwd[1]*w, C[2] + right[2]*u + camUp[2]*v - fwd[2]*w];
+  });
+  return C;
+}
+function buildHeart() {
+  const C = [0, target[1] + 0.1, 0], S = 1.0;
+  const f = (x, y, z) => { const a = x*x + 2.25*y*y + z*z - 1; return a*a*a - x*x*z*z*z - 0.1125*y*y*z*z*z; };
+  uploadTargets(() => {
+    for (let k = 0; k < 200; k++) {
+      const x = rnd(-1.3, 1.3), y = rnd(-0.9, 0.9), z = rnd(-1.2, 1.4), v = f(x, y, z);
+      if (v < 0 && (Math.random() < 0.25 || v > -0.12)) return [C[0] + x*S, C[1] + z*S, C[2] + y*S];
+    }
+    return C;
+  });
+  return C;
+}
+let textC = [0, TARGET_Y, 0];
+function morphTo(kind, payload, hold, cb) { pending = {kind, payload, hold, cb}; textGoal = 0; }
+function runPending() {
+  const p = pending; pending = null;
+  if (p.kind === 'heart') { textC = buildHeart(); tint = [1, 0.32, 0.55]; tintAmt = 0.8; heartOn = true; spin = 0; }
+  else {
+    const C = buildText(p.payload.lines, p.payload.font);
+    if (!C) return;
+    textC = C; tint = [1, 0.8, 0.45]; tintAmt = 0.45; heartOn = false; spin = 0;
+  }
+  textGoal = 1; holdUntil = time + 1.9 + p.hold; onRelease = p.cb || null;
+}
+
+/* =========================================================
+   Interactions
+   ========================================================= */
+const toastEl = $('#toast'); let toastTimer = 0;
+function toast(msg, ms = 2800) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms); }
+const BLESS = ['愿你被这个世界温柔以待 ✨', '新的一年，万事胜意 🍀', '平安喜乐，岁岁无忧', '所求皆如愿，所行化坦途', '今晚的星星，都在为你闪烁 ⭐',
+  '愿你的冬天有热可可和好朋友 ☕', '圣诞老人说：你今年表现很好！🎅', '一份好运已送达，请签收 📦', '愿你眼里有光，心中有爱 💛', '雪落下的声音，是来年的好消息 ❄️',
+  'Merry Christmas & Happy New Year!', '愿所有的等待，都有温暖的回响'];
+const PENTA = ['G4','A4','C5','D5','E5','G5','A5','C6','D6','E6'];
+
+function pick(x, y) {
+  if (textVal > 0.05 || scatterVal > 0.05) return {kind: 'sky'};
+  const sp = project([0, STAR_Y, 0]);
+  if (Math.hypot(x - sp.x, y - sp.y) < Math.max(26, 0.3*scaleCss/sp.d)) return {kind: 'star'};
+  let best = null, bd = 1e9;
+  gifts.forEach((g, i) => {
+    if (giftVis[i] < 0.9) return;
+    const w = rotY(g.c, rot), p = project(w), d = Math.hypot(x - p.x, y - p.y);
+    if (d < Math.max(20, g.maxS*0.7*scaleCss/p.d) && d < bd) { bd = d; best = {kind: 'gift', i, w}; }
+  });
+  if (best) return best;
+  let od = 1e9;
+  for (const o of ornaments) {
+    const w = rotY(o.p, rot), p = project(w);
+    if (Math.hypot(x - p.x, y - p.y) < (isTouch ? 30 : 22) && p.d < od) { od = p.d; best = {kind: 'orn', o, w}; }
+  }
+  if (best) return best;
+  const hit = rayPlane(x, y);
+  if (hit) {
+    const t = (hit[1] - TB)/TH, lat = Math.hypot(hit[0], hit[2]);
+    if (t > -0.04 && t < 1.02 && lat < envR(clamp(t, 0, 1)) + 0.06) return {kind: 'tree', hit};
+  }
+  return {kind: 'sky'};
+}
+function handleTap(x, y) {
+  SFX.init();
+  const h = pick(x, y);
+  if (h.kind === 'star') return starClick();
+  if (h.kind === 'gift') return openGift(h.i, h.w);
+  if (h.kind === 'orn') {
+    flash = [h.o.p[0], h.o.p[1], h.o.p[2], time];
+    const t = clamp((h.o.p[1] - TB)/TH, 0, 0.999);
+    SFX.bell(nf(PENTA[Math.floor(t*PENTA.length)]), 0, 0.42);
+    miniBurst(h.w, h.o.c);
+    return;
+  }
+  if (h.kind === 'tree') {
+    addRipple(rotY(h.hit, -rot));
+    SFX.bell(nf(['C4','G4','E4'][Math.floor(Math.random()*3)]), 0, 0.22, 3.2); SFX.shimmer(4, 'C6', 0.06);
+    miniBurst(h.hit, [1, 0.85, 0.55], 14, 0.4);
+    return;
+  }
+  const hit = rayPlane(x, y);
+  if (hit) launchFirework(hit[0], hit[1], hit[2]);
+}
+function starClick() {
+  starBoost = 1; addRipple([0, STAR_Y, 0]);
+  SFX.arp(['C5','E5','G5','B5','D6','G6'], 0.07, 0.3); SFX.shimmer(6, 'C6', 0.08);
+  const sw = rotY([0, STAR_Y, 0], 0);
+  miniBurst(sw, [1, 0.85, 0.5], 40, 1.0);
+  const side = Math.random() < 0.5 ? -1 : 1;
+  launchFirework(side*rnd(1.2, 2.0), rnd(2.2, 2.9), rnd(-1.2, -0.3));
+  setTimeout(() => launchFirework(-side*rnd(1.2, 2.0), rnd(2.0, 2.7), rnd(-1.2, -0.3), true), 380);
+  const now = time; starClicks.push(now); while (starClicks.length && now - starClicks[0] > 3.5) starClicks.shift();
+  if (starClicks.length >= 5) {
+    starClicks.length = 0;
+    triggerXmas(true);
+    toast('🌟 你发现了圣诞星的秘密！');
+  }
+}
+function openGift(i, w) {
+  giftT[i] = 0;
+  SFX.arp(['G5','C6','E6','G6','C7'], 0.06, 0.26); SFX.bass(nf('C3')); SFX.shimmer(8, 'C6', 0.07);
+  const P = [w[0], w[1] + 0.05, w[2]];
+  const confetti = [[1,.3,.35],[1,.82,.4],[.45,.75,1],[.55,1,.6],[1,.55,.85],[1,1,1]];
+  for (let k = 0; k < 220; k++) {
+    const c = confetti[k % confetti.length], L = rnd(1.4, 2.4);
+    spawn({x: P[0] + rnd(-.1,.1), y: P[1], z: P[2] + rnd(-.1,.1), vx: rnd(-1, 1), vy: rnd(2.0, 3.4), vz: rnd(-1, 1), life: L,
+           r: c[0], g: c[1], b: c[2], size: 0.04, grav: 2.4, drag: 1.3, flick: true, fs: rnd(6, 16), ph: Math.random()*6});
+  }
+  spawn({x: P[0], y: P[1], z: P[2], vx: 0, vy: 0, vz: 0, life: 0.4, r: 1, g: 0.85, b: 0.6, size: 0.9, grav: 0, drag: 0});
+  toast('🎁 ' + BLESS[Math.floor(Math.random()*BLESS.length)], 3600);
+  setTimeout(() => { giftT[i] = 1; }, 9000);
+}
+function triggerHeart() {
+  if (heartOn && textVal > 0.3) return;
+  SFX.init();
+  morphTo('heart', null, 4.5);
+  SFX.pad(['C4','E4','G4','B4'], 4, 0.045); SFX.shimmer(10, 'C6', 0.07);
+  toast('💗 送你一颗会跳动的心');
+}
+function triggerXmas(withMusic) {
+  const portrait = aspect < 0.9;
+  morphTo('text', {lines: portrait ? ['Merry', 'Christmas'] : ['Merry Christmas'], font: 'italic 700 {s}px Georgia, "Times New Roman", serif'}, 5);
+  SFX.pad(['C4','G4','E5'], 4, 0.04); SFX.shimmer(12, 'C6', 0.08);
+  if (withMusic && !Music.playing) { Music.start(); $('#bMusic').classList.add('on'); }
+}
+function triggerBlizzard(on) {
+  blizzard = on; $('#bSnow').classList.toggle('on', on);
+  snowAmtT = on ? 1 : 0.45; snowSpdT = on ? 2.6 : 1; windSpdT = on ? 0.9 : 0.05;
+  if (on) { SFX.init(); SFX.whoosh(true); }
+  toast(on ? '❄️ 暴风雪来了，抱紧你的热可可' : '❄️ 雪花又轻轻地落下');
+}
+function releaseLantern() {
+  const tg = [rnd(-2.3, 2.3), rnd(2.2, 2.85), rnd(-2.6, -1.2)], st = [0, 0.3, 0.4], T = 4.8;
+  SFX.arp(['E5','G5','C6','E6'], 0.12, 0.22);
+  spawn({x: st[0], y: st[1], z: st[2], vx: 0, vy: 0, vz: 0, life: T, r: 1, g: 0.75, b: 0.42, size: 0.17, fadeIn: 6,
+    trail: 0.9, tl: 0.9, tc: [1, 0.6, 0.28],
+    upd: (s) => { const k = 1 - s.life/s.max, e = k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+      s.x = lerp(st[0], tg[0], e) + Math.sin(k*9)*0.18*(1 - k); s.y = lerp(st[1], tg[1], e); s.z = lerp(st[2], tg[2], e); },
+    onDie: s => {
+      spawn({x: tg[0], y: tg[1], z: tg[2], vx: 0, vy: 0, vz: 0, life: Infinity, max: 1, forever: true, r: 1, g: 0.9, b: 0.7, size: 0.1, fs: rnd(1.2, 2.2), ph: Math.random()*6, wish: true});
+      miniBurst(tg, [1, 0.85, 0.6], 30, 0.5);
+      SFX.bell(nf('G6'), 0, 0.2, 3); SFX.shimmer(5, 'C7', 0.05);
+      const wishes = sparks.filter(q => q.wish);
+      if (wishes.length > 24) { const o = wishes[0]; o.forever = false; o.life = 1; o.max = 2; }
+      toast('⭐ 你的愿望已经挂上星空');
+    }});
+}
+function startSanta() {
+  if (santaRun) return;
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  santaRun = {t: 0, T: 6.5, dir, y0: rnd(1.55, 1.9), z: rnd(-2.8, -2.2)};
+  SFX.init(); SFX.sleigh(6.5);
+  setTimeout(() => toast('🎅 Ho Ho Ho！圣诞老人刚刚从夜空经过'), 1200);
+}
+/* Santa sleigh silhouette: drawn once on a 2D canvas, sampled into glowing points */
+const SANTA = (() => {
+  const W = 440, H = 130, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); c.lineCap = 'round'; c.lineJoin = 'round';
+  const gold = '#ffd38a';
+  // runner
+  c.strokeStyle = gold; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(14, 104); c.lineTo(132, 108); c.quadraticCurveTo(156, 108, 152, 88); c.stroke();
+  c.beginPath(); c.moveTo(45, 106); c.lineTo(48, 96); c.moveTo(105, 107); c.lineTo(102, 96); c.stroke();
+  // sleigh body
+  c.fillStyle = '#ff3b3b';
+  c.beginPath(); c.moveTo(22, 46); c.quadraticCurveTo(26, 96, 46, 96); c.lineTo(112, 96); c.quadraticCurveTo(136, 92, 134, 66); c.lineTo(104, 66); c.lineTo(96, 58); c.lineTo(36, 58); c.closePath(); c.fill();
+  c.strokeStyle = gold; c.lineWidth = 3; c.beginPath(); c.moveTo(30, 80); c.lineTo(126, 80); c.stroke();
+  // gift sack
+  c.fillStyle = '#c98a4a'; c.beginPath(); c.arc(42, 44, 17, 0, TAU); c.fill();
+  // Santa
+  c.fillStyle = '#ff3b3b'; c.beginPath(); c.ellipse(80, 50, 15, 13, 0, 0, TAU); c.fill();
+  c.fillStyle = '#ffe2c4'; c.beginPath(); c.arc(84, 30, 8, 0, TAU); c.fill();
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(88, 37, 7, 0, TAU); c.fill();
+  c.fillStyle = '#ff3b3b'; c.beginPath(); c.moveTo(75, 25); c.lineTo(92, 23); c.lineTo(72, 10); c.closePath(); c.fill();
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(71, 10, 3.5, 0, TAU); c.fill();
+  // reins
+  c.strokeStyle = gold; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(94, 46); c.quadraticCurveTo(250, 70, 412, 50); c.stroke();
+  // reindeer
+  const deer = (x, nose, legPh) => {
+    c.fillStyle = '#e8b36a'; c.strokeStyle = '#e8b36a';
+    c.beginPath(); c.ellipse(x, 70, 25, 10, -0.06, 0, TAU); c.fill();
+    c.lineWidth = 7; c.beginPath(); c.moveTo(x + 18, 66); c.lineTo(x + 28, 48); c.stroke();
+    c.beginPath(); c.ellipse(x + 34, 45, 9, 5.5, 0.2, 0, TAU); c.fill();
+    c.lineWidth = 3;
+    const L = (x0, a) => { c.beginPath(); c.moveTo(x0, 74); c.lineTo(x0 + Math.sin(a)*14, 74 + Math.cos(a)*24); c.stroke(); };
+    L(x - 16, 0.6 + legPh); L(x - 10, 0.1 + legPh); L(x + 13, -0.5 - legPh); L(x + 19, -0.9 - legPh);
+    c.strokeStyle = gold; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x + 30, 41); c.lineTo(x + 24, 26); c.moveTo(x + 26, 32); c.lineTo(x + 18, 28); c.moveTo(x + 25, 29); c.lineTo(x + 28, 20);
+    c.moveTo(x + 34, 40); c.lineTo(x + 38, 25); c.moveTo(x + 37, 31); c.lineTo(x + 44, 26); c.stroke();
+    c.fillStyle = '#e8b36a'; c.beginPath(); c.moveTo(x - 24, 66); c.lineTo(x - 31, 60); c.lineTo(x - 22, 63); c.fill();
+    if (nose) { c.fillStyle = '#ff2020'; c.beginPath(); c.arc(x + 43, 47, 4.5, 0, TAU); c.fill(); }
+  };
+  deer(212, false, 0.2); deer(300, false, -0.15); deer(388, true, 0.1);
+  const img = c.getImageData(0, 0, W, H).data, pts = [];
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+    const o = (y*W + x)*4; if (img[o + 3] < 120) continue;
+    pts.push([(x - W/2)/W, (H/2 - y)/W, img[o]/255, img[o+1]/255, img[o+2]/255, x > 160 ? (x - 160)/90 : -1]);
+  }
+  const out = []; const step = Math.max(1, pts.length/1100);
+  for (let i = 0; i < pts.length; i += step) out.push(pts[Math.floor(i)]);
+  return out;
+})();
+function updateSanta(dt) {
+  if (!santaRun) return;
+  const S = santaRun; S.t += dt; const k = S.t/S.T;
+  if (k >= 1) { santaRun = null; return; }
+  const X = (k*13 - 6.5)*S.dir, Y = S.y0 + Math.sin(k*TAU)*0.18 + (k - 0.5)*0.5, Z = S.z;
+  const fade = Math.min(1, Math.min(k, 1 - k)*7) * 0.85;
+  const SC = 2.0;
+  for (const p of SANTA) {
+    const bob = p[5] >= 0 ? Math.sin(time*11 - Math.floor(p[5])*1.3)*0.02 : Math.sin(time*5)*0.008;
+    const tw = 0.75 + 0.25*Math.sin(time*7 + p[0]*90);
+    const f = fade*tw;
+    extraPts.push([X + p[0]*SC*S.dir, Y + p[1]*SC + bob, Z, p[2]*f, p[3]*f, p[4]*f, 0.042]);
+  }
+  const tx = X - S.dir*SC*0.45, ty = Y - 0.12;
+  for (let j = 0; j < 3; j++) spawn({x: tx, y: ty, z: Z, vx: rnd(-.15,.15) - S.dir*0.25, vy: rnd(-.25, 0), vz: rnd(-.1,.1), life: rnd(1.2, 2.4),
+    r: 1, g: rnd(.65,.85), b: rnd(.3,.5), size: rnd(0.03, 0.05), grav: 0.1, drag: 1, flick: true, fs: rnd(10, 25), ph: Math.random()*6});
+}
+function shootingStar() {
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const x = rnd(-4, 4), y = rnd(3.4, 4.6), z = rnd(-7, -5), v = rnd(4, 6);
+  spawn({x, y, z, vx: dir*v, vy: -v*0.38, vz: 0, life: rnd(0.7, 1.0), r: 0.95, g: 0.95, b: 1, size: 0.08, grav: 0, drag: 0, trail: 1, tl: 0.35, tc: [0.6, 0.7, 1.0], fadeIn: 6});
+}
+
+/* ---------- pointer ---------- */
+const pointers = new Map();
+let drag = null, pinch = null, lpTimer = 0, lpFired = false;
+canvas.addEventListener('pointerdown', e => {
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  SFX.init();
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  lastInteract = time;
+  if (pointers.size === 1) {
+    const now = performance.now();
+    drag = {sx: e.clientX, sy: e.clientY, lx: e.clientX, lt: now, ly: e.clientY, t0: now, moved: false};
+    lpFired = false; clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => { if (drag && !drag.moved && pointers.size === 1) { lpFired = true; triggerHeart(); } }, 650);
+  } else if (pointers.size === 2) {
+    clearTimeout(lpTimer);
+    const [a, b] = [...pointers.values()];
+    pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: zoomTarget};
+    if (drag) drag.moved = true;
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { mouse = [e.clientX/cssW*2 - 1, 1 - e.clientY/cssH*2]; mouseIn = true; }
+  if (!pointers.has(e.pointerId)) { if (e.pointerType === 'mouse') hoverQ = [e.clientX, e.clientY]; return; }
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  lastInteract = time;
+  if (pinch && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    zoomTarget = clamp(pinch.z * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1), 0.55, 1.7);
+    return;
+  }
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) { drag.moved = true; clearTimeout(lpTimer); canvas.classList.add('grabbing'); }
+  if (drag.moved) {
+    const now = performance.now(), dtm = Math.max(8, now - drag.lt) / 1000;
+    const k = 5.0 / Math.min(cssW, 900);
+    const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly;
+    rot += dx*k;
+    rotVel = rotVel*0.5 + (dx*k/dtm)*0.5;
+    elTarget = clamp(elTarget + dy*0.0035, -0.08, 0.62);
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (pointers.size === 0) {
+    clearTimeout(lpTimer);
+    const now = performance.now();
+    if (drag && !drag.moved && !lpFired && now - drag.t0 < 600 && e.type === 'pointerup') handleTap(e.clientX, e.clientY);
+    if (drag && drag.moved && now - drag.lt > 90) rotVel *= 0.15;
+    rotVel = clamp(rotVel, -9, 9);
+    drag = null; canvas.classList.remove('grabbing');
+  }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') mouseIn = false; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoomTarget = clamp(zoomTarget * Math.exp(e.deltaY*0.0012), 0.55, 1.7); lastInteract = time; }, {passive: false});
+
+/* ---------- keyboard easter eggs ---------- */
+let typed = '';
+window.addEventListener('keydown', e => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (e.key === ' ') { e.preventDefault(); SFX.init(); launchFirework(rnd(-2.2, 2.2), rnd(1.8, 3), rnd(-1.5, 0)); return; }
+  if (e.key === 'ArrowLeft') { rotVel -= 1.2; return; }
+  if (e.key === 'ArrowRight') { rotVel += 1.2; return; }
+  if (e.key.length !== 1) return;
+  typed = (typed + e.key.toLowerCase()).slice(-10);
+  if (typed.endsWith('snow')) { typed = ''; triggerBlizzard(!blizzard); }
+  else if (typed.endsWith('love')) { typed = ''; triggerHeart(); }
+  else if (typed.endsWith('xmas')) { typed = ''; SFX.init(); triggerXmas(false); }
+  else if (typed.endsWith('santa')) { typed = ''; startSanta(); }
+});
+
+/* ---------- dock ---------- */
+const MODES = ['🕯️ 暖金烛光', '🍭 彩虹糖果', '🧊 冰雪奇缘', '🌈 流光追逐'];
+$('#bMusic').onclick = () => {
+  SFX.init();
+  if (Music.playing) { Music.stop(); $('#bMusic').classList.remove('on'); toast('🎵 音乐已暂停'); }
+  else { Music.start(); $('#bMusic').classList.add('on'); toast('🎵 八音盒 · Jingle Bells'); }
+};
+$('#bLight').onclick = () => {
+  SFX.init(); mode = (mode + 1) % 4; addRipple([0, STAR_Y, 0]); SFX.shimmer(6, 'C6', 0.08);
+  $('#bLight').classList.toggle('on', mode !== 0); toast('灯光 · ' + MODES[mode]);
+};
+$('#bBurst').onclick = () => {
+  SFX.init(); scatterDur = 2.0; scatterGoal = scatterGoal ? 0 : 1;
+  $('#bBurst').classList.toggle('on', !!scatterGoal);
+  SFX.whoosh(!!scatterGoal);
+  if (scatterGoal) { SFX.pad(['A3','E4','C5'], 4, 0.04); toast('✨ 化作一片星河'); } else { SFX.shimmer(10, 'C6', 0.08); toast('🎄 星光重新聚成了树'); }
+};
+const wishModal = $('#wishModal'), wishInput = $('#wishInput');
+$('#bWish').onclick = () => { SFX.init(); wishModal.classList.add('show'); setTimeout(() => wishInput.focus(), 80); };
+const closeWish = () => { wishModal.classList.remove('show'); wishInput.blur(); };
+$('#wishCancel').onclick = closeWish;
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { wishInput.value = c.textContent; wishInput.focus(); });
+function submitWish() {
+  const v = wishInput.value.trim(); if (!v) { wishInput.focus(); return; }
+  closeWish(); wishInput.value = '';
+  const chars = [...v];
+  const lim = aspect < 0.9 ? 6 : 11;
+  let lines = [v];
+  if (chars.length > lim) { const h = Math.ceil(chars.length/2); lines = [chars.slice(0, h).join(''), chars.slice(h).join('')]; }
+  morphTo('text', {lines, font: '700 {s}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif'}, 3.6, releaseLantern);
+  SFX.pad(['F3','C4','A4','E5'], 5, 0.045); SFX.shimmer(10, 'C6', 0.07);
+  toast('🎄 圣诞树正在聆听你的愿望…');
+}
+$('#wishOk').onclick = submitWish;
+wishInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitWish(); if (e.key === 'Escape') closeWish(); });
+wishModal.addEventListener('pointerdown', e => { if (e.target === wishModal) closeWish(); });
+$('#bSnow').onclick = () => triggerBlizzard(!blizzard);
+const helpModal = $('#helpModal');
+$('#bHelp').onclick = () => helpModal.classList.add('show');
+$('#helpOk').onclick = () => helpModal.classList.remove('show');
+helpModal.addEventListener('pointerdown', e => { if (e.target === helpModal) helpModal.classList.remove('show'); });
+
+Music.onNote = () => {
+  beat = 1;
+  const o = ornaments[Math.floor(Math.random()*ornaments.length)];
+  if (scatterVal < 0.05 && textVal < 0.05) miniBurst(rotY(o.p, rot), o.c, 6, 0.35);
+};
+document.addEventListener('visibilitychange', () => {
+  const c = SFX.ctx; if (!c) return;
+  if (document.hidden) c.suspend(); else c.resume();
+});
+
+/* ---------- countdown subtitle ---------- */
+(() => {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  let txt;
+  if (m === 11 && d === 24) txt = '平安夜快乐 · 今夜星光为你点亮';
+  else if (m === 11 && d === 25) txt = '圣诞快乐 · 愿你被温柔以待';
+  else if (m === 11 && d > 25) txt = '新年将至 · Happy New Year';
+  else { const days = Math.round((new Date(y, 11, 25) - new Date(y, m, d)) / 86400000); txt = `距离圣诞还有 ${days} 天`; }
+  $('#sub').textContent = txt;
+  window.__festive = m === 11 && (d === 24 || d === 25);
+})();
+
+/* =========================================================
+   Main loop
+   ========================================================= */
+const approach = (v, g, s) => v < g ? Math.min(g, v + s) : Math.max(g, v - s);
+let last = performance.now(), perfN = 0, perfAcc = 0, perfDone = false, nextFestive = 8;
+function update(dt) {
+  time += dt;
+  // rotation
+  if (!drag || !drag.moved) { rot += rotVel*dt; rotVel += (0.16 - rotVel) * (1 - Math.exp(-dt*1.2)); }
+  updateCamera(dt);
+  // morph states
+  scatterVal = approach(scatterVal, scatterGoal, dt/scatterDur);
+  if (scatterVal === 0 && scatterDur > 2) scatterDur = 2.0;
+  if (pending && textVal <= 0) runPending();
+  textVal = approach(textVal, textGoal, dt/1.8);
+  if (textGoal === 1 && !pending && time > holdUntil) {
+    textGoal = 0;
+    if (onRelease) { const f = onRelease; onRelease = null; setTimeout(f, 700); }
+  }
+  if (heartOn) {
+    spin += dt*0.9;
+    const ph = (time*1.15) % 1;
+    pulse = 0.07*Math.exp(-Math.pow((ph - 0.1)*14, 2)) + 0.045*Math.exp(-Math.pow((ph - 0.32)*14, 2));
+    if (textVal > 0.8 && textGoal === 1 && ((lastPh < 0.1 && ph >= 0.1) || (lastPh < 0.32 && ph >= 0.32))) SFX.thump(ph < 0.2 ? 0.22 : 0.14);
+    lastPh = ph;
+    if (textVal <= 0 && textGoal === 0) heartOn = false;
+  } else pulse *= 0.9;
+  // decays
+  starBoost *= Math.exp(-dt*1.6); beat *= Math.exp(-dt*6);
+  mouseStr += ((mouseIn && !isTouch ? 1 : 0) - mouseStr) * (1 - Math.exp(-dt*4));
+  for (let i = 0; i < 3; i++) giftVis[i] = approach(giftVis[i], giftT[i], dt*(giftT[i] ? 0.6 : 4));
+  const ks = 1 - Math.exp(-dt*1.5);
+  snowAmt += (snowAmtT - snowAmt)*ks; snowSpd += (snowSpdT - snowSpd)*ks; windSpd += (windSpdT - windSpd)*ks;
+  snowT += dt*snowSpd; windT += dt*windSpd;
+  // ambient events
+  if (time > nextShoot) { shootingStar(); nextShoot = time + rnd(6, 13); }
+  if (time > nextSanta) { startSanta(); nextSanta = time + rnd(60, 100); }
+  if (window.__festive && time > nextFestive) { launchFirework(rnd(-2.5, 2.5), rnd(2, 3), rnd(-2, -0.8), true); nextFestive = time + rnd(7, 12); }
+  updateSanta(dt);
+  updateSparks(dt);
+  // hover cursor
+  hdrEl.classList.toggle('dim', textVal > 0.25);
+  if (hoverQ) { const h = pick(hoverQ[0], hoverQ[1]); canvas.classList.toggle('pointer', h.kind === 'star' || h.kind === 'gift' || h.kind === 'orn'); hoverQ = null; }
+}
+function render() {
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  // background
+  gl.disable(gl.BLEND);
+  gl.useProgram(BGP.p);
+  useAttrs([[BGP.a.aP, bgBuf, 2, 8, 0]]);
+  gl.uniform2f(BGP.u.uRes, canvas.width, canvas.height);
+  gl.uniform1f(BGP.u.uT, time % 3600);
+  gl.uniform2f(BGP.u.uPar, yaw*10 + rot*0.15, el);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // particles (additive)
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  const u = TRP.u;
+  gl.useProgram(TRP.p);
+  const S = 52;
+  useAttrs([[TRP.a.aPos, treeBuf, 3, S, 0], [TRP.a.aScatter, treeBuf, 3, S, 12], [TRP.a.aColor, treeBuf, 3, S, 24], [TRP.a.aInfo, treeBuf, 4, S, 36], [TRP.a.aText, textBuf, 3, 12, 0]]);
+  gl.uniformMatrix4fv(u.uProj, false, PROJ); gl.uniformMatrix4fv(u.uView, false, VIEW);
+  gl.uniform1f(u.uRot, rot); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uScatter, scatterVal); gl.uniform1f(u.uText, textVal);
+  gl.uniform1f(u.uMode, mode); gl.uniform1f(u.uBeat, beat); gl.uniform1f(u.uStar, starBoost); gl.uniform1f(u.uScale, uScale);
+  gl.uniform1f(u.uMouseStr, mouseStr); gl.uniform1f(u.uAspect, aspect); gl.uniform1f(u.uCamD, camD);
+  gl.uniform1f(u.uSnowT, snowT); gl.uniform1f(u.uWind, windT); gl.uniform1f(u.uSnowAmt, snowAmt);
+  gl.uniform1f(u.uTintAmt, tintAmt); gl.uniform1f(u.uSpin, spin); gl.uniform1f(u.uPulse, pulse); gl.uniform1f(u.uMaxPS, maxPS);
+  gl.uniform2f(u.uMouse, mouse[0], mouse[1]); gl.uniform3f(u.uGift, giftVis[0], giftVis[1], giftVis[2]);
+  gl.uniform3f(u.uTint, tint[0], tint[1], tint[2]); gl.uniform3f(u.uTextC, textC[0], textC[1], textC[2]);
+  gl.uniform4fv(u.uRip, rip); gl.uniform4f(u.uFlash, flash[0], flash[1], flash[2], flash[3]);
+  gl.uniform1f(u.uHaloA, (time*0.12) % TAU);
+  gl.drawArrays(gl.POINTS, 0, N);
+  // sparks
+  const n = packSparks();
+  if (n > 0) {
+    gl.useProgram(SPP.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sparkArr.subarray(0, n*7));
+    useAttrs([[SPP.a.aPos, sparkBuf, 3, 28, 0], [SPP.a.aCol, sparkBuf, 4, 28, 12]]);
+    gl.uniformMatrix4fv(SPP.u.uProj, false, PROJ); gl.uniformMatrix4fv(SPP.u.uView, false, VIEW);
+    gl.uniform1f(SPP.u.uScale, uScale); gl.uniform1f(SPP.u.uMaxPS, maxPS);
+    gl.drawArrays(gl.POINTS, 0, n);
+  }
+}
+function frame(now) {
+  const raw = (now - last)/1000; last = now;
+  const dt = Math.min(0.05, Math.max(0, raw));
+  update(dt); render();
+  // adaptive resolution
+  if (!perfDone && time > 1.5) {
+    perfAcc += raw; perfN++;
+    if (perfN === 90) {
+      const avg = perfAcc/90;
+      if (avg > 1/40 && dpr > 1) { dpr = Math.max(1, dpr*0.7); resize(); }
+      perfDone = true;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(t => {
+  last = t; frame(t);
+  $('#veil').classList.add('hide'); $('#hdr').classList.add('show'); $('#dock').classList.add('show');
+  setTimeout(() => $('#hint').classList.add('hide'), 11000);
+});
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+})();
+</script>
+</body>
+</html>
